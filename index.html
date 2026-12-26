@@ -182,6 +182,7 @@
         </div>
       </div>
 
+      <div class="hide">
       <label class="f">분류</label>
       <div class="catbox"><b id="f-catlabel"></b><button onclick="showPicker()">바꾸기</button></div>
       <div id="f-picker" class="hide">
@@ -191,6 +192,7 @@
           <div class="sub" style="margin:14px 0 8px">조금 더 자세히</div>
           <div class="grid" id="f-smalls"></div>
         </div>
+      </div>
       </div>
     </div>
     <button class="btn primary" onclick="save()">저장하기</button>
@@ -272,7 +274,7 @@ function showTab(t) {
 function rowHtml(t) {
   const none = !t.big || t.big === '미분류';
   return '<div class="row" data-id="' + esc(t.id) + '">' +
-    '<span class="c' + (none ? ' none' : '') + '">' + (none ? '분류 필요' : esc(t.big)) + '</span>' +
+    '<span class="c' + (none ? ' none' : '') + '">' + (none ? '미분류' : esc(t.big)) + '</span>' +
     '<span class="m">' + esc(t.merchant) + '</span>' +
     '<span class="a">' + won(t.amount) + '</span></div>';
 }
@@ -323,7 +325,7 @@ function renderHome() {
   $('h-period').textContent = periodLabel(S.ym);
   $('h-total').textContent = won(S.monthTotal);
   const n = S.unclassified.length;
-  $('h-unc').classList.toggle('hide', n === 0);
+  $('h-unc').classList.add('hide');
   $('h-unc').textContent = '⚠️ 분류가 필요한 내역 ' + n + '건 ▶';
   const el = $('h-recent');
   el.innerHTML = listHtml(S.recent);
@@ -401,7 +403,6 @@ function suggest() {
 function renderCat() {
   const has = F.big && F.big !== '미분류';
   $('f-catlabel').textContent = has ? F.big + (F.small && F.small !== F.big ? ' · ' + F.small : '') : '아직 몰라요';
-  if (!has && $('f-merchant').value.trim()) showPicker();
 }
 function showPicker() {
   $('f-picker').classList.remove('hide');
@@ -433,7 +434,6 @@ function save() {
   if (!t.merchant) { toast('어디에 쓰셨는지 적어 주세요'); return; }
   if (!t.amount) { toast('금액을 적어 주세요'); return; }
   if (t.userPicked && !t.small) { toast('분류를 자세히 골라 주세요'); return; }
-  if (!t.big) { toast('분류를 골라 주세요'); showPicker(); return; }
   if (!t.id) {
     const dup = S.recent.find(function (x) { return x.date === t.date && x.amount === t.amount && norm(x.merchant) === norm(t.merchant); });
     if (dup && !confirm('같은 날 같은 금액으로 이미 적혀 있어요.\n그래도 저장할까요?')) return;
@@ -452,7 +452,7 @@ function bars(list, cls) {
   const max = Math.max.apply(null, list.map(function (b) { return Math.abs(b.total); }).concat([1]));
   return list.map(function (b) {
     const none = b.name === '미분류';
-    return '<div class="bar-row"><div class="bar-top"><span>' + esc(none ? '분류 필요' : b.name) + '</span><b>' + won(b.total) + '</b></div>' +
+    return '<div class="bar-row"><div class="bar-top"><span>' + esc(none ? '미분류' : b.name) + '</span><b>' + won(b.total) + '</b></div>' +
       '<div class="bar' + (none ? ' none' : (cls ? ' ' + cls : '')) + '"><i style="width:' + (b.total ? Math.max(2, Math.round(Math.abs(b.total) / max * 100)) : 0) + '%"></i></div></div>';
   }).join('');
 }

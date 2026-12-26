@@ -214,11 +214,28 @@ function bindRows(el, list) {
 
 /* ---------- 홈 ---------- */
 function load() {
-  if (!KEY) { document.querySelector('.wrap').innerHTML = '<h2 style="margin-top:40px">처음 받은 링크로 한 번 열어 주세요.</h2>'; return; }
+  if (!KEY) { showKeyForm(); return; }
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem('mb_cache') || 'null'); } catch (e) { }
   if (cached) { S = cached; renderHome(); }
-  return call('bootstrap', null, !!cached).then(setS);
+  return call('bootstrap', null, !!cached).then(setS).catch(function (e) {
+    if (e && /접근 불가/.test(e.message)) {
+      try { localStorage.removeItem('mb_key'); localStorage.removeItem('mb_cache'); } catch (x) { }
+      showKeyForm('열쇠 코드가 맞지 않아요. 다시 넣어 주세요.');
+    }
+  });
+}
+function showKeyForm(msg) {
+  document.querySelector('.wrap').innerHTML = '<h1>엄마 가계부</h1><div class="card"><div class="sub" style="margin:0 0 12px">' +
+    (msg || '처음 한 번만 열쇠 코드를 넣어 주세요.') + '</div>' +
+    '<input class="t" id="k-in" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="열쇠 코드">' +
+    '<button class="btn primary" style="margin-top:14px" onclick="saveKey()">확인</button></div>';
+}
+function saveKey() {
+  const v = ($('k-in').value || '').trim().toLowerCase();
+  if (!v) return;
+  try { localStorage.setItem('mb_key', v); localStorage.removeItem('mb_cache'); } catch (e) { }
+  location.reload();
 }
 function setS(r) { S = r; try { localStorage.setItem('mb_cache', JSON.stringify(r)); } catch (e) { } renderHome(); }
 function renderHome() {

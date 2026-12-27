@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제주 3박4일 일정</title>
+<meta name="claude:search" content="모바일용 가족 여행 일정표와 준비물 체크리스트입니다. 4일치 일정을 한 장짜리 시간표로 보여 주고 지금 시각의 일정을 강조하며, 장소를 누르면 지도 앱으로 길찾기를 엽니다. 준비물은 가방별 또는 종류별로 체크하고, 귀가 전 짐 점검 목록도 있습니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5e66">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2efe9,#14161a);--panel:light-dark(#fff,#1d2025);--ink:light-dark(#1b1b1b,#eceae6);--mute:light-dark(#6b6760,#9c9891);--line:light-dark(#e3ded5,#2c3036);--acc:#e8641e;--sea:light-dark(#0f5e66,#4fb3b9);--now:light-dark(#fff1e6,#3a2516)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:80px}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff;padding:18px 16px 14px}
+header .d{font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.5px}
+header .s{margin-top:6px;font-size:15px;opacity:.92;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header .s b{background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px}
+nav{position:sticky;top:0;z-index:5;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{flex:1;min-height:48px;border:0;background:none;font-weight:700;font-size:16px;color:var(--mute);border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+</style>
+<header>
+  <div class="d" id="today">오늘</div>
+  <div class="s" id="sub"></div>
+</header>
+<nav role="tablist">
+  <button id="tabS" role="tab" aria-selected="true">일정표</button>
+  <button id="tabP" role="tab" aria-selected="false">준비물</button>
+</nav>
+
+<style>
+#sched{padding:8px 0}
+.day{margin:14px 0 4px}
+.dh{position:sticky;top:49px;z-index:3;background:var(--ink);color:var(--bg);padding:8px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dh h2{margin:0;font-size:17px;font-weight:900}
+.dh span{font-size:13px;opacity:.8}
+.row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);cursor:pointer}
+.row.past{opacity:.45}
+.row.now{background:var(--now);box-shadow:inset 5px 0 0 var(--acc)}
+.row.next{box-shadow:inset 5px 0 0 var(--sea)}
+.tm{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.25}
+.tm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tt{font-weight:700;font-size:16px;line-height:1.35}
+.tt i{font-style:normal;display:inline-block;width:22px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:4px;vertical-align:2px;background:var(--acc);color:#fff}
+.tag.n{background:var(--sea)}
+.pl{font-size:14px;color:var(--mute);margin-top:2px}
+.ac{font-size:14px;margin-top:4px;color:var(--acc);font-weight:700}
+.ac::before{content:"▶ "}
+.det{display:none;margin-top:8px;font-size:14px;color:var(--ink);background:var(--bg);border-radius:8px;padding:10px}
+.row.open .det{display:block}
+.btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--sea);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.btns a.t{background:var(--ink);color:var(--bg)}
+.legend{padding:10px 16px 0;font-size:13px;color:var(--mute)}
+</style>
+<main id="sched" role="tabpanel">
+  <div class="legend">줄을 누르면 메모와 길찾기(카카오맵)가 펼쳐집니다. 주황 줄 = 지금, 청록 줄 = 다음 일정.</div>
+  <div id="days"></div>
+</main>
+
+<style>
+#pack{display:none;padding:12px 16px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:8px;background:none;font-weight:700;font-size:15px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:500}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.prog{margin:14px 0 4px;font-size:15px;font-weight:700}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar div{height:100%;background:var(--acc);width:0}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.grp{margin-top:16px;background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.gh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:900;font-size:16px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.gh small{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
+.gh .c{font-size:14px;color:var(--sea);font-weight:700;flex:none}
+.grp.done .gh .c{color:var(--acc)}
+.grp.shut .items{display:none}
+.it{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;align-items:start}
+.cb{width:26px;height:26px;border:2px solid var(--mute);border-radius:6px;display:grid;place-items:center;font-weight:900;color:#fff;margin-top:1px}
+.it.ok .cb{background:var(--sea);border-color:var(--sea)}
+.it.ok .nm{text-decoration:line-through;color:var(--mute)}
+.nm{font-weight:700;font-size:16px}
+.nm .m{color:#d22;margin-right:4px}
+.sm{font-size:13px;color:var(--mute);margin-top:2px}
+.sm b{color:var(--sea);font-weight:700}
+.rst{margin-top:20px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--mute)}
+</style>
+<section id="pack" role="tabpanel">
+  <div class="seg" id="view">
+    <button data-v="bag" class="on">가방별</button>
+    <button data-v="cat">종류별</button>
+  </div>
+  <div class="chips" id="mode">
+    <button data-m="all" class="on">전체</button>
+    <button data-m="밤">오늘 밤</button>
+    <button data-m="아침">내일 아침</button>
+    <button data-m="ret">귀가 점검</button>
+  </div>
+  <div class="prog" id="prog"></div>
+  <div class="bar"><div id="barf"></div></div>
+  <div class="note" id="pnote"></div>
+  <div id="groups"></div>
+  <button class="rst" id="reset">이 목록 체크 모두 지우기</button>
+</section>
+
+<script>
+{
+const DAYS=[
+ {date:'2026-12-28',label:'12/28 월 · 1일차',sum:'운전 2.3시간 · 걷기 1시간 35분',rows:[
+  ['09:35','09:50','car','집 → 김포공항 (택시)','','약 1만원 · 출발 1시간 30분 전 도착'],
+  ['09:50','11:20','fly','수하물 위탁 · 보안검색','김포공항 국내선','10:30 테이블링에서 우동카덴 대기 팀 수 확인','보조배터리는 몸에 지니기. 점심이 14:30이라 공항에서 간단히 간식'],
+  ['11:20','12:35','fly','김포 → 제주 ZE273','','이스타항공'],
+  ['12:35','13:30','fly','수하물 수령 → 렌터카 셔틀','제주공항 렌터카하우스','5번 게이트 길 건너 6구역 11번','셔틀 20분 간격(점심시간 30분)'],
+  ['13:30','13:50','task','네이처렌트카 K5 인수','','13:30 우동카덴 원격줄서기 등록','외관 사진·동영상, 주유량 확인. 예상 대기 60분 넘으면: 점심은 자매국수, 우동카덴은 4일차 점심으로 맞바꾸기'],
+  ['13:50','14:30','car','우동카덴으로 이동 40분','우동카덴 제주','도착 전 차례 오면 앱에서 순서 미루기'],
+  ['14:30','15:15','eat','점심 · 우동카덴','우동카덴 제주','도착하면 대기확정코드 입력','영업 10:00~18:00 · 주문 마감 17:00 · 화·수 휴무 · 브레이크 없음 · 대표 메뉴 야마카케 우동','0507-1346-6263',1],
+  ['15:15','15:45','car','비자림으로 이동 30분','비자림'],
+  ['15:45','17:20','walk','비자림 순환 (오솔길 → 송이길)','비자림','17:00 전 입장 · 돌길인 오솔길 먼저','성인 3,000원 · 딸 1,500원 · 어머니 무료(신분증). 일몰 17:25'],
+  ['17:20','18:10','car','정성듬뿍 제주국으로 이동 50분','정성듬뿍제주국','식당 앞 4~5대 주차'],
+  ['18:10','19:20','eat','저녁 · 정성듬뿍 제주국','정성듬뿍제주국','19:00 전 착석 (주문 마감 19:20)','평일 10:00~20:00 · 브레이크 15:00~17:30 · 일요일 휴무. 각재기국·장대국, 멜튀김 곁들이기','064-755-9388',1],
+  ['19:20','19:35','car','숙소로 이동 15분','베스트웨스턴 제주'],
+  ['19:35','','stay','베스트웨스턴 제주 체크인','베스트웨스턴 제주','편의점 바우처 수령 확인','1인 추가 비용(박당 1.5만원) 현장 결제 여부 확인. 12/28 밤: 김재훈고사리육개장 영업 확인']
+ ]},
+ {date:'2026-12-29',label:'12/29 화 · 2일차',sum:'운전 2.9시간 · 걷기 2시간',rows:[
+  ['09:00','09:15','car','김재훈고사리육개장으로 이동 15분','김재훈고사리육개장','사려니숲길 가는 방향'],
+  ['09:15','10:05','eat','아침 · 김재훈고사리육개장','김재훈고사리육개장','','매일 08:00~20:00(예약 사이트 기준) · 주차 가능 · 문 닫았으면 국밥장인 제주점(08:00~20:00)',''],
+  ['10:05','11:00','car','사려니숲길 붉은오름 입구로 55분','사려니숲길 붉은오름 입구 주차장','차에서 간식 먹고 출발','내비 목적지: 가시리 산 158-4. 삼나무 가로수길로 가려면 경유지에 사려니숲길 입구(교래리 산137-1)'],
+  ['11:00','13:00','walk','사려니숲길 1시간 가서 되돌아오기','사려니숲길 붉은오름','12:00 전 진입 · 숲길엔 물만','비 온 날과 다음 날 통제될 수 있음. 어머니 힘드시면 40분 지점에서 되돌아오기'],
+  ['13:00','13:45','car','왕고모네국수로 이동 45분','왕고모네국수','전용 주차 없음 → 골목·공영주차장'],
+  ['13:45','14:45','eat','점심 · 왕고모네국수 (고기국수)','왕고모네국수','','09:30~22:00 · 일요일 휴무. 배고프면 대안: 교래 숲애칼국수(08:00~17:00, 수 휴무)','',1],
+  ['14:45','17:30','rest','숙소 복귀 · 휴식','베스트웨스턴 제주'],
+  ['17:30','17:50','car','남경어곰탕으로 이동 20분','남경어곰탕','전용 주차 가능'],
+  ['17:50','19:10','eat','저녁 · 남경어곰탕','남경어곰탕','','10:30~15:00 / 17:30~21:00 · 주문 마감 20:10. 어곰탕(민어미역국) 18,000원','',1],
+  ['19:10','19:30','car','숙소 복귀','베스트웨스턴 제주','밤: 한라산 CCTV · 1100도로 통제 확인']
+ ]},
+ {date:'2026-12-30',label:'12/30 수 · 3일차',sum:'운전 2.8시간 · 걷기 2시간 50분',rows:[
+  ['09:00','10:00','eat','아침 · 은희네해장국 노형점','은희네해장국 노형점','','숙소에서 차로 5분 · 24시간 영업으로 안내됨 · 맵다면 다대기 빼고'],
+  ['10:00','10:30','car','어리목탐방안내소로 30분','어리목탐방안내소','도로 통제 시 한라생태숲으로','1100로 하나뿐이라 자동으로 1100도로. 눈 오면 체인 필요할 수 있음. 주차 첫 1시간 1,000원'],
+  ['10:30','12:00','walk','어승생악 왕복','어승생악','아이젠 착용','정상까지 1.3km, 편도 약 30분 · 예약 불필요'],
+  ['12:00','12:50','walk','1100고지 습지 · 휴게소','1100고지휴게소','','이동 20분 + 데크 30분 · 눈꽃 사진'],
+  ['12:50','13:20','car','제주따이로 이동 30분','제주따이','전용 주차 없음 → 식당 앞·공영주차장'],
+  ['13:20','14:30','eat','점심 · 제주따이 전복돌솥밥','제주따이','점심 주방 마감 15:00','10:00~21:30 · 브레이크 16:00~17:00 · 12/31·1/1 휴무. 고기국수로 바꾸려면 제주미담(09:00~21:30, 화 휴무)','010-8370-8558',1],
+  ['14:30','16:30','rest','숙소 복귀 · 휴식','베스트웨스턴 제주'],
+  ['16:30','17:10','walk','도두봉','도두봉','','이동 15분, 오르는 데 15분 · 비행기 이착륙 조망'],
+  ['17:10','17:50','walk','이호테우 해변 말등대 · 일몰','이호테우해변','일몰 17:25'],
+  ['17:50','18:15','car','이만갑으로 이동 25분','이만갑 제주','전용 주차장'],
+  ['18:15','19:30','eat','저녁 · 이만갑 (북한음식)','이만갑 제주','','11:00~22:00 · 브레이크 15:00~17:00 · 화요일 휴무. 온반·어복쟁반·평양냉면·녹두지짐','064-757-0877',1],
+  ['19:30','19:50','car','숙소 복귀 · 짐 정리','베스트웨스턴 제주','준비물 탭 → 귀가 점검']
+ ]},
+ {date:'2026-12-31',label:'12/31 목 · 4일차',sum:'운전 1.5시간 · 걷기 1시간',rows:[
+  ['09:00','10:00','eat','체크아웃 → 아침 · 미풍해장국 연동점','미풍해장국 연동점','짐은 트렁크에','24시간 영업으로 안내됨 · 내장탕 후기가 좋음'],
+  ['10:00','10:35','car','절물자연휴양림으로 35분','절물자연휴양림'],
+  ['10:35','11:35','walk','절물 삼나무숲 데크','절물자연휴양림','나올 때 캐치테이블로 자매국수 대기 등록','성인 1,000원 · 65세 이상 무료 · 주차 3,000원 · 평탄한 데크만'],
+  ['11:35','12:10','car','자매국수로 이동 35분','자매국수','전용 주차장'],
+  ['12:10','13:15','eat','점심 · 자매국수 (고기국수)','자매국수','','09:00~18:00 · 브레이크 14:30~16:10 · 수요일 휴무','064-746-2222'],
+  ['13:15','14:00','task','주유 → 렌터카 반납','네이처렌트카 제주','14:00 반납 · 차 안 물건 확인','받은 만큼 주유 · 반납 장소 제주시 서해안로 442-53'],
+  ['14:00','15:40','fly','셔틀 → 제주공항 수속','제주공항','연말이라 붐빔'],
+  ['15:40','16:55','fly','제주 → 김포 ZE284','','이스타항공'],
+  ['16:55','17:40','car','수하물 수령 → 택시로 귀가','','약 1만원']
+ ]}
+];
+const ICON={car:'🚗',eat:'🍽',walk:'🚶',fly:'✈',stay:'🏨',rest:'🛏',task:'📌'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const nowMin=now.getHours()*60+now.getMinutes();
+const toMin=t=>t?(+t.slice(0,2))*60+(+t.slice(3)):9999;
+const WD='일월화수목금토';
+document.getElementById('today').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일`;
+const dayIdx=DAYS.findIndex(d=>d.date===todayStr);
+const start=new Date(2026,11,28),diff=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-start)/864e5);
+let subTxt;
+if(dayIdx>=0)subTxt=`<b>${dayIdx+1}일차</b> 제주 3박 4일 · ${esc(DAYS[dayIdx].sum)}`;
+else if(diff<0)subTxt=`<b>출발 D-${-diff}</b> 제주 3박 4일 · 12/28~12/31`;
+else subTxt='제주 3박 4일 · 여행을 마쳤어요';
+document.getElementById('sub').innerHTML=subTxt;
+
+let mark=null;
+document.getElementById('days').innerHTML=DAYS.map((d,di)=>{
+  let nextSet=false;
+  const rows=d.rows.map((r,ri)=>{
+    const [s,e,k,t,p,a,det,tel,star]=r;
+    let cls='row';
+    if(di===dayIdx){
+      const sm=toMin(s),em=e?toMin(e):sm+60;
+      if(nowMin>=em)cls+=' past';
+      else if(nowMin>=sm){cls+=' now';mark=mark||`r${di}-${ri}`}
+      else if(!nextSet){cls+=' next';nextSet=true;mark=mark||`r${di}-${ri}`}
+    }else if(dayIdx>=0&&di<dayIdx)cls+=' past';
+    const tagN=cls.includes(' now')?'<span class="tag">지금</span>':cls.includes(' next')?'<span class="tag n">다음</span>':'';
+    const map=p?`<a href="https://map.kakao.com/link/search/${encodeURIComponent(p)}" target="_blank" rel="noopener">카카오맵 길찾기</a>`:'';
+    const call=tel?`<a class="t" href="tel:${esc(tel.replace(/-/g,''))}">전화 ${esc(tel)}</a>`:'';
+    const detail=(det||map||call)?`<div class="det">${det?esc(det):''}${(map||call)?`<div class="btns">${map}${call}</div>`:''}</div>`:'';
+    return `<div class="${cls}" id="r${di}-${ri}" tabindex="0"><div class="tm">${esc(s)}${e?`<small>~${esc(e)}</small>`:''}</div><div><div class="tt"><i>${ICON[k]||''}</i>${esc(t)}${star?' ★':''}${tagN}</div>${p?`<div class="pl">📍 ${esc(p)}</div>`:''}${a?`<div class="ac">${esc(a)}</div>`:''}${detail}</div></div>`;
+  }).join('');
+  return `<section class="day" id="d${di}"><div class="dh"><h2>${esc(d.label)}</h2><span>${esc(d.sum)}</span></div>${rows}</section>`;
+}).join('');
+document.getElementById('days').addEventListener('click',e=>{
+  if(e.target.closest('a'))return;
+  const r=e.target.closest('.row');if(r)r.classList.toggle('open');
+});
+document.getElementById('days').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.classList.contains('row'))e.target.classList.toggle('open');
+});
+
+/* ---------- 준비물 ---------- */
+const BAGS=[
+ ['대형','🧳 대형 캐리어','위탁 · 지훈'],
+ ['소형','🧳 소형 캐리어','위탁 · 어머니'],
+ ['배낭A','🎒 등산배낭 A','기내 · 지훈'],
+ ['배낭B','🎒 등산배낭 B','기내 · 딸'],
+ ['크로스A','👜 크로스백 A','기내 · 지훈'],
+ ['크로스B','👜 크로스백 B','기내 · 어머니'],
+ ['착용','🧥 입고 신기','몸에']
+];
+const CATS=['서류·결제','전자기기','건강·상비약','의류','산행·야외','세면·위생','피부·눈','기타'];
+/* [id, 종류번호, 중요도(1필수 2중요 3권장), 이름, 메모, 가방, 시점, 두고오기쉬움] */
+const ITEMS=[
+ [1,0,1,'신분증 (본인·어머니)','어머니 신분증은 크로스백 B, 출발 전 확인','크로스A','밤'],
+ [2,0,1,'딸 신분 증빙','만 14세 미만: 등본·건강보험증 등','크로스A','밤'],
+ [3,0,1,'운전면허증 실물','렌터카 인수 필수','크로스A','밤'],
+ [4,0,1,'지갑','본인 명의 신용카드·현금 약간','크로스A','밤'],
+ [5,0,1,'예약 확인 캡처','항공·렌터카·숙소 화면 폰에 저장','크로스A','밤'],
+ [6,0,2,'숙소 1인 추가 비용','박당 1.5만원, 현장 결제 여부 확인','크로스A','밤'],
+ [7,0,3,'편의점 바우처','1만원×3매, 체크인 때 수령','크로스A','밤'],
+ [9,1,1,'핸드폰','충전 끝나면 바로','크로스A','아침',1],
+ [10,1,1,'멀티포트 충전기·케이블','밤에 쓰고 아침에 넣기','소형','아침',1],
+ [11,1,2,'보조배터리','위탁 불가, 기내 발밑에','크로스A','아침',1],
+ [12,1,2,'차량용 충전기·폰 거치대','렌터카에 두고 내리기 쉬움','소형','밤',1],
+ [13,1,2,'멀티탭','양압기·충전기 동시 사용','소형','밤',1],
+ [14,1,3,'이어폰','','크로스A','아침'],
+ [15,1,3,'태블릿PC+케이블','밤에 충전, 아침에 넣기','배낭B','아침',1],
+ [16,2,1,'처방약 (지훈)','4일분+여유 2일분, 기내','배낭A','밤'],
+ [17,2,1,'어머니 복용약','4일분+여유분, 직접 소지','크로스B','아침',1],
+ [18,2,1,'양압기','본체·마스크·호스·어댑터, 기내','배낭A','아침',1],
+ [19,2,2,'상비약','알러지·스멕타·타이레놀·스프레이·연고·밴드','소형','밤'],
+ [20,2,2,'핫팩','붙이는 것+손난로형','배낭B','밤'],
+ [21,2,3,'영양제','비타민C·마그네슘','소형','밤'],
+ [22,3,1,'의류 3인분','사람별 파우치(지훈·어머니·딸)','대형','밤'],
+ [23,3,1,'속옷·양말','3박분+여벌, 등산 양말','대형','밤'],
+ [45,3,1,'패딩','입고 탑승','착용','아침'],
+ [24,3,1,'트레킹화·등산화','3인, 아이젠 맞는지 확인','착용','아침'],
+ [25,3,2,'장갑 3인','방수면 좋음','배낭B','밤'],
+ [26,3,2,'모자 (비니·캡)','','배낭B','밤'],
+ [27,3,2,'마스크·넥워머','','배낭B','밤'],
+ [28,3,3,'실내복·슬리퍼','숙소용 3인','대형','밤',1],
+ [29,4,2,'아이젠·스패츠 3인분','기내 반입 불가 → 위탁, 날은 수건으로 감싸기','대형','밤',1],
+ [30,4,2,'등산 스틱','어머니 무릎 부담 줄이기, 위탁','대형','밤',1],
+ [32,4,2,'간식·물통·보온병','간식은 소형, 빈 물통은 배낭 A','소형','밤'],
+ [31,4,2,'작은 배낭','등산배낭이 겸함','배낭A','밤'],
+ [33,5,2,'치약·칫솔·치실','아침 세면 후','소형','아침',1],
+ [34,5,2,'면도기·쉐이빙 크림','','소형','아침',1],
+ [35,5,2,'물티슈·휴지','대용량은 소형, 휴대용은 배낭 B','소형','밤'],
+ [36,5,3,'폼클렌징','','소형','밤'],
+ [37,5,3,'샴푸·린스','숙소 비치면 생략','소형','밤'],
+ [38,6,2,'안경·선글라스','안경 닦기 포함','크로스A','밤',1],
+ [39,6,2,'선크림','아침에 바른 뒤','소형','아침'],
+ [40,6,3,'수분크림','','소형','아침'],
+ [41,6,3,'챕스틱','','크로스A','밤'],
+ [42,6,3,'핸드크림','','크로스A','밤'],
+ [43,7,3,'지퍼백·비닐봉지','젖은 옷·신발, 기념품 공간','대형','밤'],
+ [44,7,3,'딸 놀거리','책 등','배낭B','밤']
+];
+const KEY='jeju2612-pack',RKEY='jeju2612-ret';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let st={view:'bag',mode:'all',chk:load(KEY),ret:load(RKEY),shut:{}};
+const box=()=>st.mode==='ret'?st.ret:st.chk;
+
+function renderPack(){
+  const ret=st.mode==='ret';
+  let list=ITEMS.filter(i=>st.mode==='all'||ret||i[6]===st.mode);
+  if(ret)list=[...list].sort((a,b)=>(b[7]||0)-(a[7]||0));
+  const c=box();
+  const groups=st.view==='bag'
+    ?BAGS.map(b=>({k:b[0],t:b[1],s:b[2],it:list.filter(i=>i[5]===b[0])}))
+    :CATS.map((n,ci)=>({k:'c'+ci,t:n,s:'',it:list.filter(i=>i[1]===ci)}));
+  const must=list.filter(i=>i[2]===1),mDone=must.filter(i=>c[i[0]]).length,all=list.filter(i=>c[i[0]]).length;
+  document.getElementById('prog').textContent=`필수 ${mDone}/${must.length} · 전체 ${all}/${list.length} 챙김`;
+  document.getElementById('barf').style.width=(list.length?all/list.length*100:0)+'%';
+  document.getElementById('pnote').textContent=ret
+    ?'12/31 체크아웃 전에 다시 챙기는 목록입니다. 두고 오기 쉬운 물건(⚠)이 위에 있어요. 출발 때 체크와 따로 저장돼요.'
+    :st.mode==='all'?'빨간 점 = 필수. 체크는 이 폰에만 저장돼요.':`'${st.mode==='밤'?'오늘 밤':'내일 아침'}'에 넣을 것만 보여요.`;
+  document.getElementById('groups').innerHTML=groups.filter(g=>g.it.length).map(g=>{
+    const d=g.it.filter(i=>c[i[0]]).length,done=d===g.it.length;
+    return `<div class="grp${done?' done':''}${st.shut[g.k]?' shut':''}"><button class="gh" data-g="${g.k}"><span>${esc(g.t)}${g.s?`<small>${esc(g.s)}</small>`:''}</span><span class="c">${done?'✓ ':''}${d}/${g.it.length}</span></button><div class="items">${g.it.map(i=>{
+      const where=st.view==='bag'?CATS[i[1]]:(BAGS.find(b=>b[0]===i[5])||[])[1];
+      return `<div class="it${c[i[0]]?' ok':''}" data-id="${i[0]}" tabindex="0"><div class="cb">${c[i[0]]?'✓':''}</div><div><div class="nm">${i[2]===1?'<span class="m">●</span>':''}${ret&&i[7]?'⚠ ':''}${esc(i[3])}</div><div class="sm"><b>${esc(where)}</b> · ${i[6]==='밤'?'오늘 밤':'내일 아침'}${i[4]?' · '+esc(i[4]):''}</div></div></div>`}).join('')}</div></div>`;
+  }).join('');
+}
+function toggle(id){const c=box();c[id]=!c[id];if(!c[id])delete c[id];save(st.mode==='ret'?RKEY:KEY,c);renderPack()}
+document.getElementById('groups').addEventListener('click',e=>{
+  const g=e.target.closest('.gh');if(g){st.shut[g.dataset.g]=!st.shut[g.dataset.g];renderPack();return}
+  const it=e.target.closest('.it');if(it)toggle(it.dataset.id);
+});
+document.getElementById('groups').addEventListener('keydown',e=>{
+  const it=e.target.closest('.it');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(it.dataset.id)}
+});
+document.getElementById('view').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;
+  document.querySelectorAll('#view button').forEach(x=>x.classList.toggle('on',x===b));renderPack();
+});
+document.getElementById('mode').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;
+  document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));renderPack();
+});
+let armed=false;
+document.getElementById('reset').addEventListener('click',e=>{
+  if(!armed){armed=true;e.target.textContent='한 번 더 누르면 지워집니다';setTimeout(()=>{armed=false;e.target.textContent='이 목록 체크 모두 지우기'},3000);return}
+  armed=false;e.target.textContent='이 목록 체크 모두 지우기';
+  if(st.mode==='ret'){st.ret={};save(RKEY,{})}else{st.chk={};save(KEY,{})}renderPack();
+});
+
+/* ---------- 탭 ---------- */
+const tabS=document.getElementById('tabS'),tabP=document.getElementById('tabP');
+function show(p){
+  const pk=p==='pack';
+  document.getElementById('sched').style.display=pk?'none':'block';
+  document.getElementById('pack').style.display=pk?'block':'none';
+  tabS.setAttribute('aria-selected',!pk);tabP.setAttribute('aria-selected',pk);
+  if(location.hash!==(pk?'#pack':'#plan'))history.replaceState(null,'',pk?'#pack':'#plan');
+}
+tabS.addEventListener('click',()=>show('plan'));
+tabP.addEventListener('click',()=>show('pack'));
+addEventListener('hashchange',()=>show(location.hash==='#pack'?'pack':'plan'));
+renderPack();
+show(location.hash==='#pack'?'pack':'plan');
+if(mark&&location.hash!=='#pack'){const el=document.getElementById(mark);if(el)setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),300)}
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

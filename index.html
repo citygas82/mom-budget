@@ -119,6 +119,10 @@
       <div class="sub" id="m-cmp"></div>
     </div>
     <div class="card">
+      <h2>무엇으로 냈나</h2>
+      <div id="m-methods"></div>
+    </div>
+    <div class="card">
       <h2>어디에 썼나</h2>
       <div id="m-bars"></div>
     </div>
@@ -469,6 +473,10 @@ function openMonth(ym) {
     $('m-total').textContent = won(r.total);
     $('m-cmp').textContent = cmpText(r.total, r.prevTotal, '지난달');
     $('m-bars').innerHTML = r.byBig.length ? bars(r.byBig) : '<div class="empty">이 달 기록이 없어요</div>';
+    const mt = {};
+    (r.list || []).forEach(function (t) { mt[t.method] = (mt[t.method] || 0) + t.amount; });
+    const ml = ['현대카드', '온누리', '현금'].map(function (k) { return { name: k, total: mt[k] || 0 }; });
+    $('m-methods').innerHTML = (r.list || []).length ? bars(ml, 'dim') : '<div class="empty">이 달 기록이 없어요</div>';
   });
 }
 function moveMonth(d) { openMonth(shiftYm(statYm, d)); }
